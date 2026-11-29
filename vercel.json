@@ -1,0 +1,25 @@
+{
+  "framework": "astro",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/index", "destination": "/", "permanent": true },
+    { "source": "/blog.html", "destination": "/guides", "permanent": true },
+    { "source": "/blog", "destination": "/guides", "permanent": true },
+    { "source": "/blog/test-blog", "destination": "/guides", "permanent": true },
+    { "source": "/blog/test-blog.html", "destination": "/guides", "permanent": true },
+    { "source": "/blog/the-complete-guide-to-tax-deductions-for-real-esta", "destination": "/charlotte-real-estate-agent-tax-deductions", "permanent": true },
+    { "source": "/blog/the-complete-guide-to-tax-deductions-for-real-esta.html", "destination": "/charlotte-real-estate-agent-tax-deductions", "permanent": true },
+    { "source": "/blog/your-guide-to-the-mecklenburg-county-property-tax-rate", "destination": "/mecklenburg-county-property-tax-rate", "permanent": true },
+    { "source": "/blog/your-guide-to-the-mecklenburg-county-property-tax-rate.html", "destination": "/mecklenburg-county-property-tax-rate", "permanent": true },
+    { "source": "/privacy.html", "destination": "/privacy", "permanent": true },
+    { "source": "/terms.html", "destination": "/terms", "permanent": true }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }] },
+    { "source": "/(.*)", "has": [{ "type": "host", "value": "(?<sub>.*)\\.vercel\\.app" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+  ]
+}

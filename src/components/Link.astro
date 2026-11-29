@@ -1,0 +1,8 @@
+---
+// Links to a page only once it is published; until then the text shows without a link.
+import { isLive } from "../lib/site";
+interface Props { slug: string; class?: string }
+const { slug, class: cls } = Astro.props;
+const here = Astro.url.pathname.replace(/\/$/, "") === `/${slug}`;
+---
+{isLive(slug) ? <a href={`/${slug}`} class={cls} aria-current={here ? "page" : undefined}><slot /></a> : <span class:list={[cls, "planned"]}><slot /></span>}

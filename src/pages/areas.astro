@@ -1,0 +1,14 @@
+---
+import Base from "../layouts/Base.astro";
+import Link from "../components/Link.astro";
+import { AREAS } from "../lib/site";
+---
+<Base title="Areas we serve around Charlotte" description="Bookkeeping for real estate agents in Charlotte, Lake Norman, Matthews, Mint Hill and Concord." path="/areas">
+  <div class="wrap page" style="max-width:72rem">
+    <h1>Around Charlotte</h1>
+    <p class="lede">We work with agents and teams across Mecklenburg County and the towns around it. Statements and questions go back and forth by email and shared files, so your office location never slows anything down.</p>
+    <ul class="areas">
+      {AREAS.map((a) => <li><strong><Link slug={a.slug}>{a.name}</Link></strong><span class="note">{a.note}</span></li>)}
+    </ul>
+  </div>
+</Base>

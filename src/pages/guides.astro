@@ -1,0 +1,14 @@
+---
+import Base from "../layouts/Base.astro";
+import { getCollection } from "astro:content";
+const guides = (await getCollection("articles")).filter((a) => a.data.category === "Guides").sort((a, b) => a.data.title.localeCompare(b.data.title));
+---
+<Base title="Guides for Charlotte real estate agents" description="Plain bookkeeping guides for real estate agents in Charlotte and Mecklenburg County: property tax, the January county listing, MLS dues, mileage and year-end books." path="/guides">
+  <div class="wrap page" style="max-width:72rem">
+    <h1>Guides</h1>
+    <p class="lede">Local, practical bookkeeping guides for agents in Charlotte and Mecklenburg County.</p>
+    {guides.length ? (
+      <ul class="guide-list">{guides.map((g) => <li><a href={`/${g.id}`}>{g.data.title}</a>{g.data.description && <p>{g.data.description}</p>}</li>)}</ul>
+    ) : <p>The first guides are on the way. In the meantime, <a href="/consult">book a free consultation</a>.</p>}
+  </div>
+</Base>

@@ -1,0 +1,117 @@
+---
+import Base from "../layouts/Base.astro";
+import Link from "../components/Link.astro";
+import { SITE, PAGES, AREAS } from "../lib/site";
+import { getCollection } from "astro:content";
+
+const guides = (await getCollection("articles")).filter((a) => a.data.category === "Guides").slice(0, 6);
+const faqs = [
+  ["Do you prepare or file my tax return?", "No. We keep your books. At year end you get a profit and loss statement, a balance sheet and a summary of your deductible categories that you hand to the CPA, enrolled agent or tax preparer you already use. If you don't have one, we'll tell you what to look for."],
+  ["My brokerage takes a split and fees before I'm paid. How does that get recorded?", "Each closing is recorded from the commission disbursement: the gross commission as income, then the brokerage split and every fee as their own expense lines, and the net deposit matched to your bank. That way your books agree with the 1099 your firm sends, whichever way the firm reports it."],
+  ["I'm months behind. Can you still help?", "Yes. We start with your bank and card statements, rebuild the missing months, and then keep you current every month after that. Getting caught up is the most common reason Charlotte agents call us."],
+  ["Which software do you use?", "We work in QuickBooks Online most of the time and can work in the file you already have. If you're on spreadsheets, we'll talk through whether moving is worth it for you."],
+  ["Do you work with teams?", "Yes. Team leads get books that show team income, splits paid to team members through the firm, assistant pay and shared marketing, separate from the lead's own production."],
+  ["Is the consultation really free?", "Yes. It's a short call about where your books stand and what monthly bookkeeping would look like for you. There's no obligation."],
+];
+const faqSchema = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+---
+<Base title="Bookkeeping for Charlotte real estate agents" path="/" schema={[faqSchema]}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Books that close as clean as your deals.</h1>
+        <p class="lede">Monthly bookkeeping for real estate agents in Charlotte and Mecklenburg County. Every closing, split, fee and mile lands in the right place, so tax season starts with books your preparer can use.</p>
+        <div class="hero-actions">
+          <a class="btn" href="/consult">Book a free consultation</a>
+          <a class="call" href={SITE.phoneHref}>or call {SITE.phone}</a>
+        </div>
+      </div>
+      <figure class="cda" aria-label="Example: how one closing is recorded in an agent's books">
+        <div class="cda-head"><strong>Commission disbursement</strong><span>Example closing, Matthews</span></div>
+        <table>
+          <tbody>
+            <tr><td>Gross commission<span class="post">Commission income</span></td><td class="amt">$10,800.00</td></tr>
+            <tr><td>Brokerage split, 20%<span class="post">Brokerage splits</span></td><td class="amt">&minus;$2,160.00</td></tr>
+            <tr><td>Transaction fee<span class="post">Brokerage fees</span></td><td class="amt">&minus;$395.00</td></tr>
+            <tr><td>Referral fee to firm<span class="post">Referral fees paid</span></td><td class="amt">&minus;$500.00</td></tr>
+            <tr class="net"><td>Net to agent<span class="post">Matched to bank deposit</span></td><td class="amt">$7,745.00</td></tr>
+          </tbody>
+        </table>
+        <figcaption class="cda-foot">Illustrative figures. Each line posts to its own category, so your books agree with your firm's 1099.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band white">
+    <div class="wrap">
+      <h2>What we keep for you every month</h2>
+      <p class="intro">A real estate business runs through a handful of accounts that most bookkeepers never set up. We set them up once and keep them current.</p>
+      <table class="ledger">
+        <thead><tr><th scope="col">In your books</th><th scope="col">What that means</th></tr></thead>
+        <tbody>
+          <tr><td>Commissions and splits</td><td>Every closing recorded from the disbursement, with gross income, splits and brokerage fees on their own lines.</td></tr>
+          <tr><td>Agent expense categories</td><td>Canopy MLS and association dues, signs and lockboxes, staging, photography, marketing, client gifts, E&amp;O and continuing education, each in a category your tax preparer recognizes.</td></tr>
+          <tr><td>Mileage</td><td>A log that holds up: dates, addresses and purpose for showings, listing appointments and closings across I-77, I-85 and I-485.</td></tr>
+          <tr><td>Reconciliations</td><td>Bank and card accounts reconciled every month, with personal charges split out of the business.</td></tr>
+          <tr><td>Mecklenburg County items</td><td>A January list of business equipment for the county's personal property listing, and reminders before deadlines.</td></tr>
+          <tr><td>Year-end package</td><td>Profit and loss, balance sheet, mileage total and contractor list ready for your tax preparer.</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:1.5rem"><Link slug={PAGES.monthly}>How monthly bookkeeping works for Charlotte agents</Link></p>
+    </div>
+  </section>
+
+  <section class="band ox">
+    <div class="wrap">
+      <h2>How it starts</h2>
+      <p class="intro">Four steps from the first call to books that stay current.</p>
+      <ol class="steps">
+        <li><h3>Free consultation</h3><p>A short call about how you're paid, what you use now and how far behind you are.</p></li>
+        <li><h3>Read-only access</h3><p>You share bank and card statements and, if you have one, your bookkeeping file.</p></li>
+        <li><h3>Catch-up</h3><p>Missing months get rebuilt and reconciled so your numbers start from solid ground.</p></li>
+        <li><h3>Monthly close</h3><p>Each month is closed and reviewed, and you get a short report on where your business stands.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Around Charlotte</h2>
+      <p class="intro">We work with agents across Mecklenburg County and the towns around it. All of it is remote, so where your office is doesn't matter.</p>
+      <ul class="areas">
+        {AREAS.map((a) => <li><strong><Link slug={a.slug}>{a.name}</Link></strong><span class="note">{a.note}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  {guides.length > 0 && (
+    <section class="band white">
+      <div class="wrap">
+        <h2>Guides for Charlotte agents</h2>
+        <ul class="guide-list">{guides.map((g) => <li><a href={`/${g.id}`}>{g.data.title}</a><p>{g.data.description}</p></li>)}</ul>
+        <p style="margin-top:1.5rem"><a href="/guides">All guides</a></p>
+      </div>
+    </section>
+  )}
+
+  <section class="band faq">
+    <div class="wrap">
+      <h2>Questions agents ask</h2>
+      {faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    </div>
+  </section>
+
+  <section class="band ox">
+    <div class="wrap contact-strip">
+      <div>
+        <h2>Talk it through first</h2>
+        <p class="intro" style="margin:0">A free consultation is the quickest way to see what your books need. Book a time that suits you, call, or send a note.</p>
+      </div>
+      <div class="ways">
+        <a class="big" href={SITE.phoneHref}>{SITE.phone}</a>
+        <a href={SITE.booking} rel="noopener">Pick a time on the calendar</a>
+        <a href="/consult">Send a message instead</a>
+      </div>
+    </div>
+  </section>
+</Base>

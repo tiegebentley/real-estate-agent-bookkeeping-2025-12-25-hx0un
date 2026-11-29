@@ -1,0 +1,83 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import { SITE, PAGES, AREAS } from "../lib/site";
+
+export async function getStaticPaths() {
+  const all = await getCollection("articles");
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const path = `/${entry.id}`;
+const hub = d.category === "Areas" ? { label: "Areas", href: "/areas" } : d.category === "Guides" ? { label: "Guides", href: "/guides" } : null;
+const fmt = (s?: string) => {
+  if (!s) return "";
+  const t = new Date(`${s.slice(0, 10)}T12:00:00Z`);
+  return isNaN(+t) ? "" : t.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+};
+const isService = ["Services", "Areas"].includes(d.category);
+const crumbs = [{ name: "Home", item: `${SITE.url}/` }, ...(hub ? [{ name: hub.label, item: `${SITE.url}${hub.href}` }] : []), { name: d.title, item: `${SITE.url}${path}` }];
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": isService ? "Service" : "Article",
+    ...(isService
+      ? { name: d.title, description: d.description, provider: { "@id": `${SITE.url}/#business` }, serviceType: "Bookkeeping", url: `${SITE.url}${path}` }
+      : { headline: d.title, description: d.description, datePublished: d.date, dateModified: d.updated || d.date, mainEntityOfPage: `${SITE.url}${path}`, publisher: { "@id": `${SITE.url}/#business` }, author: { "@type": "Organization", name: SITE.name, url: SITE.url } }),
+  },
+  { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.item })) },
+];
+// Related pages (only published ones): up to the pillar, across to same-type pages, out to the areas.
+const all = await getCollection("articles");
+const byId = new Map(all.map((a) => [a.id, a]));
+const pick = (ids: string[]) => ids.filter((x) => x !== entry.id && byId.has(x)).map((x) => byId.get(x)!);
+const areaIds = AREAS.map((a) => a.slug);
+const serviceIds = [PAGES.pillar, PAGES.monthly, PAGES.behind, PAGES.teams];
+const sameCat = all.filter((a) => a.data.category === d.category).map((a) => a.id);
+const relatedIds = d.category === "Areas" ? [PAGES.pillar, PAGES.monthly, ...areaIds]
+  : d.category === "Guides" ? [PAGES.pillar, ...sameCat.slice(0, 6), PAGES.monthly]
+  : [...serviceIds, PAGES.yearEnd, ...areaIds];
+const related = [...new Map(pick(relatedIds).map((a) => [a.id, a])).values()].slice(0, 8);
+const toc = headings.filter((h) => h.depth === 2).slice(0, 12);
+---
+<Base title={d.title} description={d.description} path={path} schema={schema}>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>{hub && <> / <a href={hub.href}>{hub.label}</a></>}
+    </nav>
+    <div class="article">
+      <article>
+        <header class="article-head">
+          <h1>{d.title}</h1>
+          <p class="meta">Updated {fmt(d.updated || d.date)}</p>
+        </header>
+        <div class="prose"><Content /></div>
+        {related.length > 0 && (
+          <section class="related" aria-labelledby="related-h">
+            <h2 id="related-h">Keep going</h2>
+            <ul class="guide-list">{related.map((r) => <li><a href={`/${r.id}`}>{r.data.title}</a></li>)}</ul>
+          </section>
+        )}
+        <p class="disclaimer">General bookkeeping education, not tax or legal advice. Real Estate Books Charlotte is not a CPA firm and does not prepare or file tax returns.</p>
+      </article>
+      <aside class="aside">
+        <div class="aside-inner">
+          <div class="aside-card">
+            <h2>Want this handled?</h2>
+            <p>We keep monthly books for Charlotte agents. Start with a free consultation.</p>
+            <p><a class="btn" href="/consult">Free consultation</a></p>
+            <p style="margin:0">Or call <a class="tel" href={SITE.phoneHref}>{SITE.phone}</a></p>
+          </div>
+          {toc.length > 2 && (
+            <nav class="toc" aria-label="On this page">
+              <strong>On this page</strong>
+              <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+            </nav>
+          )}
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>

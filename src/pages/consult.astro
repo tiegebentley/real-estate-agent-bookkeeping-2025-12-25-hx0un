@@ -1,0 +1,77 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE } from "../lib/site";
+---
+<Base title="Free consultation" description="Book a free bookkeeping consultation with Real Estate Books Charlotte. Call 704-323-6417, pick a time on the calendar, or send a message." path="/consult">
+  <div class="wrap consult-grid">
+    <div>
+      <h1>Free consultation</h1>
+      <p class="lede">Tell us a little about your business and where your books stand. We'll reply by email or phone to set up a short call.</p>
+      <form class="form" id="consult" novalidate>
+        <div class="row">
+          <label>Your name<input name="name" autocomplete="name" required /></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required /></label>
+        </div>
+        <div class="row">
+          <label>Phone <span class="hint">Optional</span><input name="phone" type="tel" autocomplete="tel" /></label>
+          <label>Where you work
+            <select name="area">
+              <option>Charlotte</option>
+              <option>Lake Norman</option>
+              <option>Matthews or Mint Hill</option>
+              <option>Concord</option>
+              <option>Somewhere else nearby</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label>What you're looking for
+            <select name="need">
+              <option>Monthly bookkeeping</option>
+              <option>Getting caught up</option>
+              <option>Books for a team</option>
+              <option>Not sure yet</option>
+            </select>
+          </label>
+          <label>Your books today
+            <select name="software">
+              <option>QuickBooks Online</option>
+              <option>Another app</option>
+              <option>Spreadsheets</option>
+              <option>Nothing yet</option>
+            </select>
+          </label>
+        </div>
+        <label>Anything else <span class="hint">Optional</span><textarea name="message" maxlength="3000"></textarea></label>
+        <label class="hp" aria-hidden="true">Leave this empty<input name="hp" tabindex="-1" autocomplete="off" /></label>
+        <div><button class="btn" type="submit">Send</button></div>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="disclaimer">We use what you send only to reply to you. See our <a href="/privacy">privacy policy</a>.</p>
+    </div>
+    <aside class="consult-side">
+      <h2 style="font-size:1.5rem">Prefer to talk?</h2>
+      <p>Call or text <a href={SITE.phoneHref}><strong class="num">{SITE.phone}</strong></a>.</p>
+      <p><a class="btn" href={SITE.booking} rel="noopener">Pick a time on the calendar</a></p>
+      <p>Or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+      <p class="disclaimer" style="margin-top:1rem">We keep books. We don't prepare or file tax returns or represent anyone before the IRS.</p>
+    </aside>
+  </div>
+  <script>
+    const f = document.getElementById("consult") as HTMLFormElement;
+    const out = f.querySelector(".form-status") as HTMLElement;
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(f).entries()) as Record<string, string>;
+      if (!d.name || !d.email || !/^\S+@\S+\.\S+$/.test(d.email)) { out.className = "form-status err"; out.textContent = "Add your name and a valid email so we can reply."; return; }
+      const btn = f.querySelector("button") as HTMLButtonElement; btn.disabled = true; out.className = "form-status"; out.textContent = "Sending...";
+      try {
+        const r = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...d, page: location.pathname }) });
+        const j = await r.json().catch(() => ({}));
+        if (j.ok) { f.reset(); out.className = "form-status ok"; out.textContent = "Sent. We'll be in touch soon."; }
+        else { out.className = "form-status err"; out.textContent = j.error || "That didn't go through. Call 704-323-6417 instead."; }
+      } catch { out.className = "form-status err"; out.textContent = "That didn't go through. Call 704-323-6417 instead."; }
+      btn.disabled = false;
+    });
+  </script>
+</Base>

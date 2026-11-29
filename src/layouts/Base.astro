@@ -1,0 +1,90 @@
+---
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/public-sans";
+import "../styles/global.css";
+import Mark from "../components/Mark.astro";
+import Link from "../components/Link.astro";
+import { SITE, PAGES, AREAS } from "../lib/site";
+
+interface Props { title: string; description?: string; path?: string; schema?: object[]; noindex?: boolean }
+const { title, description = SITE.description, path = Astro.url.pathname, schema = [], noindex = false } = Astro.props;
+const canonical = new URL(path === "/" ? "/" : path.replace(/\/$/, ""), SITE.url).href;
+const fullTitle = path === "/" ? `${SITE.name} | Bookkeeping for Charlotte real estate agents` : `${title} | ${SITE.name}`;
+const org = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "@id": `${SITE.url}/#business`,
+  name: SITE.name,
+  url: SITE.url,
+  telephone: "+1-704-323-6417",
+  email: SITE.email,
+  description: SITE.description,
+  slogan: SITE.tagline,
+  address: { "@type": "PostalAddress", addressLocality: "Charlotte", addressRegion: "NC", addressCountry: "US" },
+  areaServed: SITE.areaServed.map((a) => ({ "@type": "City", name: a })),
+  knowsAbout: ["Real estate agent bookkeeping", "Monthly bookkeeping", "Commission and split tracking", "Mileage records", "Mecklenburg County business personal property listing", "Real estate team bookkeeping"],
+};
+const here = Astro.url.pathname.replace(/\/$/, "");
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${SITE.url}/og.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#5B1A2E" />
+    <script type="application/ld+json" set:html={JSON.stringify([org, ...schema])} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-head">
+      <div class="wrap head-row">
+        <a class="brand" href="/"><Mark /> <span>Real Estate Books <em>Charlotte</em></span></a>
+        <nav class="nav" aria-label="Main">
+          <Link slug={PAGES.monthly}>Monthly books</Link>
+          <Link slug={PAGES.behind}>Getting caught up</Link>
+          <Link slug={PAGES.teams}>Teams</Link>
+          <a href="/guides" aria-current={here === "/guides" ? "page" : undefined}>Guides</a>
+          <a class="phone" href={SITE.phoneHref}>{SITE.phone}</a>
+          <a class="btn" href="/consult">Free consultation</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-foot">
+      <div class="wrap foot-grid">
+        <div>
+          <a class="brand" href="/"><Mark size={26} /> <span>Real Estate Books <em>Charlotte</em></span></a>
+          <p>Monthly bookkeeping for real estate agents and small teams in Charlotte and Mecklenburg County.</p>
+          <p><a href={SITE.phoneHref}>{SITE.phone}</a><br /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+          <p class="fine">We keep books. We are not a CPA firm, and we don't prepare or file tax returns or represent anyone before the IRS. Your books come to your tax preparer ready to use.</p>
+        </div>
+        <div>
+          <h2>Around Charlotte</h2>
+          <ul>{AREAS.map((a) => <li><Link slug={a.slug}>{a.name}</Link></li>)}</ul>
+        </div>
+        <div>
+          <h2>Site</h2>
+          <ul>
+            <li><a href="/consult">Free consultation</a></li>
+            <li><a href="/areas">Areas</a></li>
+            <li><a href="/guides">Guides</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/terms">Terms</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "realestatebookscharlottenc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "rm -rf node_modules/.astro .astro && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.15.0",
+    "@fontsource-variable/bricolage-grotesque": "^5.2.0",
+    "@fontsource-variable/public-sans": "^5.2.0"
+  }
+}
